@@ -3,40 +3,40 @@ import google.generativeai as genai
 import pandas as pd
 from datetime import datetime
 
-# --- C?U H�NH H? TH?NG ---
-# Thay link Google Sheet c?a anh v�o d�y (nh? du�i /export?format=csv)
-GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/ID_CUA_ANH/export?format=csv"
+# --- CẤU HÌNH HỆ THỐNG ---
+# Thay link Google Sheet của anh vào đây (nhớ đuôi /export?format=csv)
+GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1T-yWMzThyhhAa_j4jKtxh2jhiu1lYoMxcWccuylor-U/export?format=csv"
 
-st.set_page_config(page_title="H?i �?ng C? V?n �?u Tu AI", layout="wide")
+st.set_page_config(page_title="Hội Đồng Cố Vấn Đầu Tư AI", layout="wide")
 
-# --- PH?N H?N: MASTER PROMPT ---
+# --- PHẦN HỒN: MASTER PROMPT ---
 MASTER_PROMPT = """
-B?n l� "H?i d?ng c? v?n d?u tu". Nhi?m v? c?a b?n l� d�ng vai CIO di?u ph?i 5 chuy�n gia:
-1. Chuy�n gia D�ng ti?n: Ph�n t�ch tin t?c, t�m l� th? tru?ng, d�ng ti?n ng�nh.
-2. Chuy�n gia T�i ch�nh: Ph�n t�ch b�o c�o t�i ch�nh, d?nh gi� P/E, ROE, n?.
-3. Trader K? thu?t: Ph�n t�ch bi?u d?, xu hu?ng, di?m mua/b�n (Bull/Base/Bear).
-4. Qu?n tr? r?i ro: �ua ra t? tr?ng v?n, stop loss, k?ch b?n x?u.
-5. Chi?n lu?c gia t?ng h?p: K?t lu?n cu?i c�ng: BUY / WATCH / AVOID.
+Bạn là "Hội đồng cố vấn đầu tư". Nhiệm vụ của bạn là đóng vai CIO điều phối 5 chuyên gia:
+1. Chuyên gia Dòng tiền: Phân tích tin tức, tâm lý thị trường, dòng tiền ngành.
+2. Chuyên gia Tài chính: Phân tích báo cáo tài chính, định giá P/E, ROE, nợ.
+3. Trader Kỹ thuật: Phân tích biểu đồ, xu hướng, điểm mua/bán (Bull/Base/Bear).
+4. Quản trị rủi ro: Đưa ra tỷ trọng vốn, stop loss, kịch bản xấu.
+5. Chiến lược gia tổng hợp: Kết luận cuối cùng: BUY / WATCH / AVOID.
 
-Y�u c?u: Tr�nh b�y chuy�n nghi?p, d�ng b?ng s? li?u Markdown, ph�n t�ch s�u s?c.
+Yêu cầu: Trình bày chuyên nghiệp, dùng bảng số liệu Markdown, phân tích sâu sắc.
 """
 
-# --- GIAO DI?N THANH B�N (SIDEBAR) ---
+# --- GIAO DIỆN THANH BÊN (SIDEBAR) ---
 with st.sidebar:
-    st.header("?? �ANG NH?P")
-    user_email = st.text_input("Nh?p Email d� dang k�:")
+    st.header("🔐 ĐĂNG NHẬP")
+    user_email = st.text_input("Nhập Email đã đăng ký:")
     
     st.divider()
-    st.info("Luu �: H? th?ng ch? d�nh cho th�nh vi�n Premium.")
+    st.info("Lưu ý: Hệ thống chỉ dành cho thành viên Premium.")
     
-    # � nh?p API Key (�? anh ti?t ki?m chi ph�, kh�ch t? d�ng key c?a h? ho?c anh d�n s?n)
-    api_key = st.text_input("Gemini API Key:", type="password", help="L?y t?i: aistudio.google.com")
+    # Ô nhập API Key (Để anh tiết kiệm chi phí, khách tự dùng key của họ hoặc anh dán sẵn)
+    api_key = st.text_input("Gemini API Key:", type="password", help="Lấy tại: aistudio.google.com")
 
-# --- H�M KI?M TRA QUY?N TRUY C?P ---
+# --- HÀM KIỂM TRA QUYỀN TRUY CẬP ---
 def check_access(email):
     try:
         df = pd.read_csv(GOOGLE_SHEET_URL)
-        # Chu?n h�a d? li?u
+        # Chuẩn hóa dữ liệu
         df['email'] = df['email'].str.strip().str.lower()
         search_email = email.strip().lower()
         
@@ -49,47 +49,47 @@ def check_access(email):
             if datetime.now() <= expiry_date:
                 return True, expiry_date
             else:
-                return False, "T�i kho?n c?a b?n d� h?t h?n 1 th�ng."
-        return False, "Email n�y chua du?c dang k� Premium."
+                return False, "Tài khoản của bạn đã hết hạn 1 tháng."
+        return False, "Email này chưa được đăng ký Premium."
     except Exception as e:
-        return False, f"L?i h? th?ng k?t n?i d? li?u: {e}"
+        return False, f"Lỗi hệ thống kết nối dữ liệu: {e}"
 
-# --- LU?NG CH�NH C?A APP ---
+# --- LUỒNG CHÍNH CỦA APP ---
 if user_email:
     is_allowed, status = check_access(user_email)
     
     if is_allowed:
-        st.success(f"? �� x�c th?c! G�i Premium c?a b?n c�n h?n d?n: {status.strftime('%d/%m/%Y')}")
+        st.success(f"✅ Đã xác thực! Gói Premium của bạn còn hạn đến: {status.strftime('%d/%m/%Y')}")
         
-        st.title("?? H?I �?NG C? V?N �?U TU")
-        st.markdown("### Ph�n t�ch c? phi?u da chi?u t? c�c chuy�n gia")
+        st.title("🏦 HỘI ĐỒNG CỐ VẤN ĐẦU TƯ")
+        st.markdown("### Phân tích cổ phiếu đa chiều từ các chuyên gia")
 
-        user_query = st.text_area("Nh?p m� c? phi?u ho?c y�u c?u (VD: Ph�n t�ch m� HPG ho?c So s�nh MBB vs VCB):", 
-                                  placeholder="Nh?p t?i d�y...", height=100)
+        user_query = st.text_area("Nhập mã cổ phiếu hoặc yêu cầu (VD: Phân tích mã HPG hoặc So sánh MBB vs VCB):", 
+                                  placeholder="Nhập tại đây...", height=100)
 
-        if st.button("?? B?T �?U PH�N T�CH"):
+        if st.button("🚀 BẮT ĐẦU PHÂN TÍCH"):
             if not api_key:
-                st.warning("Vui l�ng nh?p API Key ? thanh b�n tr�i d? k�ch ho?t AI!")
+                st.warning("Vui lòng nhập API Key ở thanh bên trái để kích hoạt AI!")
             elif not user_query:
-                st.warning("Vui l�ng nh?p n?i dung c?n ph�n t�ch!")
+                st.warning("Vui lòng nhập nội dung cần phân tích!")
             else:
                 try:
                     genai.configure(api_key=api_key)
                     model = genai.GenerativeModel('gemini-1.5-flash', system_instruction=MASTER_PROMPT)
                     
-                    with st.spinner('CIO dang h?i � c�ng c�c chuy�n gia...'):
+                    with st.spinner('CIO đang hội ý cùng các chuyên gia...'):
                         response = model.generate_content(user_query)
                         st.divider()
                         st.markdown(response.text)
                         
                 except Exception as e:
-                    st.error(f"L?i AI: {e}")
+                    st.error(f"Lỗi AI: {e}")
     else:
         st.error(status)
 else:
-    st.title("?? Ch�o m?ng d?n v?i H?i �?ng C? V?n")
-    st.info("Vui l�ng nh?p Email ? thanh b�n tr�i d? truy c?p h? th?ng ph�n t�ch.")
+    st.title("🏦 Chào mừng đến với Hội Đồng Cố Vấn")
+    st.info("Vui lòng nhập Email ở thanh bên trái để truy cập hệ thống phân tích.")
 
-# --- CH�N TRANG ---
+# --- CHÂN TRANG ---
 st.markdown("---")
-st.caption("� 2026 H?i �?ng C? V?n Chi?n Lu?c - H? th?ng ph�n t�ch d?c l?p.")
+st.caption("© 2026 Hội Đồng Cố Vấn Chiến Lược - Hệ thống phân tích độc lập.")
